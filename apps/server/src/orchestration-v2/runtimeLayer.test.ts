@@ -108,6 +108,7 @@ import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as DeviceHost from "../device/DeviceHost.ts";
+import * as ChromeControl from "../chrome/ChromeControl.ts";
 import * as DeviceService from "../device/DeviceService.ts";
 import * as PreviewManager from "../preview/Manager.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
@@ -467,6 +468,7 @@ const bootedSimulatorHost = DeviceHost.DeviceHost.of({
 });
 const layerResourceCleanupTest = ResourceCleanupService.layer.pipe(
   Layer.provideMerge(layerScheduledTasksTest),
+  Layer.provide(Layer.mock(ChromeControl.ChromeControl)({ reset: () => Effect.void })),
   Layer.provideMerge(
     Layer.effect(
       DeviceService.DeviceService,

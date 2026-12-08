@@ -7,6 +7,7 @@ import * as Schema from "effect/Schema";
 
 import { resolveAttachmentRelativePath } from "../attachmentPaths.ts";
 import { parseAttachmentFileExtension, resolveAttachmentPathById } from "../attachmentStore.ts";
+import * as ChromeControl from "../chrome/ChromeControl.ts";
 import * as ServerConfig from "../config.ts";
 import * as DeviceService from "../device/DeviceService.ts";
 import * as PreviewManager from "../preview/Manager.ts";
@@ -29,6 +30,8 @@ export class ResourceCleanupService extends Context.Reference<{
   readonly cleanupPreviews: (threadId: string) => Effect.Effect<void, ResourceCleanupError>;
   /** Releases the thread's device claims, as `device_close` does; the devices stay booted. */
   readonly cleanupDevices: (threadId: ThreadId) => Effect.Effect<void, ResourceCleanupError>;
+  /** Ends the thread's Chrome session, as `chrome_reset` does; the browser stays open. */
+  readonly cleanupChrome: (threadId: ThreadId) => Effect.Effect<void>;
   readonly cleanupAttachments: (
     attachmentIds: ReadonlyArray<string>,
   ) => Effect.Effect<void, ResourceCleanupError>;
@@ -38,6 +41,7 @@ export class ResourceCleanupService extends Context.Reference<{
     cleanupTerminals: () => Effect.void,
     cleanupPreviews: () => Effect.void,
     cleanupDevices: () => Effect.void,
+    cleanupChrome: () => Effect.void,
     cleanupAttachments: () => Effect.void,
   }),
 }) {}
@@ -48,6 +52,7 @@ export const layer = Layer.effect(
     const terminals = yield* TerminalManager.TerminalManager;
     const previews = yield* PreviewManager.PreviewManager;
     const devices = yield* DeviceService.DeviceService;
+    const chrome = yield* ChromeControl.ChromeControl;
     const fileSystem = yield* FileSystem.FileSystem;
     const config = yield* ServerConfig.ServerConfig;
     const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
@@ -101,6 +106,7 @@ export const layer = Layer.effect(
         if (failure !== undefined)
           return yield* new ResourceCleanupError({ operation: "device", threadId, cause: failure });
       }),
+      cleanupChrome: chrome.reset,
       cleanupAttachments: Effect.fn("ResourceCleanupService.cleanupAttachments")(function (
         attachmentIds: ReadonlyArray<string>,
       ) {

@@ -42,7 +42,8 @@ import { PREVIEW_VIEWPORT_PRESETS } from "@t3tools/shared/previewViewport";
 import { MoreVertical, Plus as PlusIcon } from "lucide-react";
 import * as Schema from "effect/Schema";
 import { useRef, useState } from "react";
-import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
+import { msg, part, plural, T, useGT, useMessages, Var, type Msg } from "gt-react";
+import { useAtomValue } from "@effect/atom-react";
 import { m as resolveNow, type MessageResolver } from "../../i18n/messages";
 
 import { ScreenRotationIcon } from "~/browser/ScreenRotationIcon";
@@ -121,6 +122,9 @@ import { useSettingsScope } from "./SettingsScopeContext";
 import { BrowserImportWizard, type WizardTarget } from "./BrowserImportWizard";
 import type { ImportOutcome } from "./browserImportWizard.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { CHROME_BROWSER_LABELS, ChromeControlSetupDialog } from "./ChromeControlSetupDialog";
+import { chromeStatusAtom, NO_CHROME_STATUS_ATOM } from "~/state/chrome";
+import { serverEnvironment } from "~/state/server";
 
 const FILL_VALUE = "fill";
 const RESPONSIVE_VALUE = "responsive";
@@ -1132,6 +1136,109 @@ function AgentBrowserAccessSetting() {
   );
 }
 
+function ChromeControlSetting() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const { scope, targets, connectedEnvironments } = useSettingsScope();
+  const chrome = useScopedSettings((settings) => settings.agentChrome);
+  const updateSettings = useUpdateScopedSettings();
+  const [setupOpen, setSetupOpen] = useState(false);
+  const projectScope = scope.kind === "project" || scope.kind === "checkout";
+  // Profiles belong to one machine, so setup needs a single environment.
+  const environment =
+    !projectScope && connectedEnvironments.length === 1 ? connectedEnvironments[0] : undefined;
+  const environmentId = environment?.environmentId ?? null;
+  const saved = environment?.serverConfig?.settings.agentChrome ?? null;
+  const canScan = useAtomValue(serverEnvironment.chromeStatus.permissionAtom(environmentId));
+  const statusResult = useAtomValue(
+    environmentId !== null && canScan && chrome.enabled
+      ? chromeStatusAtom(environmentId)
+      : NO_CHROME_STATUS_ATOM,
+  );
+  const status = statusResult._tag === "Success" ? statusResult.value : null;
+  const mixed = targets.some(
+    (target) => target.settings.agentChrome.enabled !== targets[0]?.settings.agentChrome.enabled,
+  );
+  const configured = chrome.profileDirectory !== null || chrome.extensionToken !== "";
+  const profileName =
+    chrome.profileDirectory === null
+      ? null
+      : (status?.profiles.find(
+          (profile) =>
+            profile.browser === chrome.browser && profile.directory === chrome.profileDirectory,
+        )?.name ?? chrome.profileDirectory);
+  const browser = CHROME_BROWSER_LABELS[chrome.browser];
+
+  return (
+    <SettingsRow
+      serverScoped
+      settingKeys={["agentChrome"]}
+      mixed={mixed}
+      {...searchableSetting("agent-chrome-control")}
+      description={gt`Let agents drive their own tab group in your signed-in Chrome or Edge on this environment's machine. Only Full access threads can use it, from their next agent session.`}
+      status={
+        mixed ? null : (
+          <span className="flex flex-wrap items-center gap-1.5">
+            <Badge size="sm" variant="outline">
+              {profileName === null
+                ? gt`${{ browser }} · Auto-detect profile`
+                : gt`${{ browser }} · ${{ profile: profileName }}`}
+            </Badge>
+            <Badge size="sm" variant={chrome.extensionToken === "" ? "outline" : "success"}>
+              {chrome.extensionToken === ""
+                ? gt`Approve each connection in the browser`
+                : gt`Saved token, no prompt`}
+            </Badge>
+            {status !== null && !status.supported ? (
+              <Badge size="sm" variant="warning">
+                <T>Not supported on this server</T>
+              </Badge>
+            ) : null}
+            {status !== null && status.activeWorkers > 0 ? (
+              <Badge size="sm" variant="info">
+                {gt`${plural(
+                  { count: status.activeWorkers },
+                  {
+                    one: part`${{ count: status.activeWorkers }} active session`,
+                    other: part`${{ count: status.activeWorkers }} active sessions`,
+                  },
+                )}`}
+              </Badge>
+            ) : null}
+          </span>
+        )
+      }
+      control={
+        <>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={environmentId === null || saved === null}
+            {...(environmentId === null ? { title: gt`Select one environment to set it up.` } : {})}
+            onClick={() => setSetupOpen(true)}
+          >
+            {configured ? gt`Configure` : gt({ context: "verb" })`Set up`}
+          </Button>
+          <Switch
+            aria-label={gt`Signed-in Chrome`}
+            mixed={mixed}
+            checked={mixed ? false : chrome.enabled}
+            onCheckedChange={(enabled) => updateSettings({ agentChrome: { enabled } })}
+          />
+        </>
+      }
+    >
+      {setupOpen && environmentId !== null && saved !== null ? (
+        <ChromeControlSetupDialog
+          environmentId={environmentId}
+          saved={saved}
+          onClose={() => setSetupOpen(false)}
+        />
+      ) : null}
+    </SettingsRow>
+  );
+}
+
 function BrowserAutoShowFloatingPreviewSetting({ disabled }: { readonly disabled: boolean }) {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
@@ -1682,6 +1789,7 @@ export function BrowserSettingsPanel() {
     <SettingsPageContainer>
       <SettingsSection id="browser-agent-access" title={gt`Agent access`}>
         <AgentBrowserAccessSetting />
+        <ChromeControlSetting />
       </SettingsSection>
       <SettingsSection id="browser" title={gt`Browsing`}>
         <SettingsUnavailableGroup message={desktopOnlyMessage}>

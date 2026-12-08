@@ -16053,6 +16053,10 @@
       "v": "v"
     }
   ],
+  "80e540c8cbd2ebe5": "Identifiera automatiskt (profilen med tillägget)",
+  "0450d2cb412d7c3a": "Uppdatera",
+  "2eb846cf56bffaac": "Webbläsarprofil",
+  "3b7764edc2f2b550": "Tilläggstoken",
   "e2965944edd98775": "Kunde inte installera t3",
   "53d25c6a8148e181": "Kunde inte ta bort t3",
   "c5e4d388ae5d901d": "Kunde inte lägga till t3 i PATH",
@@ -16707,6 +16711,23 @@
   "0af5347acc9ee0af": "Redigera Expo-värd",
   "35a8914ed3a5e295": "Expo-åtkomsttoken",
   "e2308f51e089a1a7": "Valfritt",
+  "2f8a380ad3bc318b": "Ansluter … Godkänn anslutningen i webbläsaren.",
+  "09917089c983b034": "Spara först för att testa en token från en hemlighetsleverantör.",
+  "4032660cb3813201": "Öppnar en flik i den valda profilen för att kontrollera tillägget och stänger den sedan.",
+  "0ab0734ee3328af9": "Konfigurera inloggad Chrome",
+  "34d8bfecbfe3884b": "Agenter i trådar med full åtkomst arbetar i sin egen flikgrupp i den webbläsare du väljer på den här miljöns dator, inloggade som du. Anslutningen ger dem ändå åtkomst på webbläsarnivå till de inloggade sessionerna i den profilen.",
+  "b702e8d25a20f444": "Den här anslutningen kan inte läsa webbläsarna på den här miljöns dator.",
+  "f6a1b338813fc067": "Styrning av inloggad Chrome är inte tillgänglig på den här serverns operativsystem.",
+  "bbb6c6830a2b35f0": "1. Välj webbläsare och profil",
+  "ee587e6d0b026636": "Hittad",
+  "d95bb1cd5cdf67d8": "Hittades inte",
+  "eab521479ed8248d": "Tillägget är installerat",
+  "e9494882698860c8": "2. Installera Playwright-tillägget",
+  "6daf41283bb66365": "Installera Microsofts Playwright Extension i den profilen och uppdatera sedan för att bekräfta att det hittas.",
+  "a7587952bc3f257f": "Öppna Chrome Web Store",
+  "0e3fb2e1fbe71960": "3. Tilläggstoken (valfritt)",
+  "4e9a7fa9dff6bf67": "Rensa token",
+  "fc0441a867ad297a": "Lämna tomt för att godkänna varje anslutning i webbläsaren. Klistra in token som visas i tilläggets inställningar för att ansluta utan fråga; den fungerar bara med den profilen.",
   "10836f7feddfb797": "Rensa åtkomsttoken",
   "5b82a3d7ae2b8358": "Kontrollerar Expo-kontot…",
   "fdebafe2d78433fd": "Kontrollera Expo-kontot innan du väljer ett projekt.",
@@ -17093,6 +17114,24 @@
   "b8769de4131b9f99": "Låt agenter använda den delade webbläsaren. Projekt kan åsidosätta det.",
   "02115dc63dd76d95": "Återställ standardåtkomst för webbläsaren till standard",
   "cc274ca68179cb42": "Agenters webbläsaråtkomst",
+  "cf2c690eb5fc6d6f": "Låt agenter styra sin egen flikgrupp i din inloggade Chrome eller Edge på den här miljöns dator. Bara trådar med full åtkomst kan använda det, från deras nästa agentsession.",
+  "7a332af35b5b5439": [["browser"], " · Identifiera profil automatiskt"],
+  "485341c7fd7330d9": [["browser"], " · ", ["profile"]],
+  "5fe6686b5cc6a4f1": "Godkänn varje anslutning i webbläsaren",
+  "92323a6a2bf69d0f": "Sparad token, ingen fråga",
+  "d72094d85bc8b295": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aktiv session"],
+        "other": [["count"], " aktiva sessioner"]
+      }
+    ]
+  ],
+  "8dee902cf45c1f0e": "Välj en enda miljö för att konfigurera det.",
+  "4ed39e64d99fb554": "Konfigurera",
+  "0888a78d2e91e897": "Inloggad Chrome",
   "3d0196e1070ccbe0": "Visa den flytande förhandsvisningen när en agent öppnar en webbläsare eller enhet, om inte agenten säger något annat, och när du stänger den högra panelen.",
   "764b9b9c1633148c": "Återställ automatisk visning av flytande förhandsvisning till standard",
   "895464babf5c9670": "Visa flytande förhandsvisning automatiskt",
@@ -17131,6 +17170,7 @@
       "i": 1
     }
   ],
+  "1ad53b45c47811ee": "Stöds inte på den här servern",
   "093c68324c1b1280": "Lägg till profil",
   "1f404c456e5b2a0b": "Tom profil",
   "d7671e975097e9e4": "Du har nått gränsen för antal profiler",
@@ -18686,6 +18726,7 @@
   "efb19324bb4104ae": ["Referens för ", ["label"]],
   "7b4a7b001b62dc5e": ["Kontrollera ", ["label"]],
   "5207923ffaa3ba45": ["Röst · ", ["provider"]],
+  "6c4109d2d100e266": "Inloggad Chrome · Tilläggstoken",
   "f4c41486b4a774b1": "Inga hemlighetsleverantörer konfigurerade.",
   "64f4418aeb64d5dc": "Lägg till ett 1Password-konto och välj det sedan som källa för en leverantörsvariabel.",
   "89f807b5e63060fe": "Växla kontots synlighet",
@@ -21021,6 +21062,7 @@
   "d0a704131bf21945": "verktyg tools mcp server lägg till redigera ta bort logga in logga ut oauth gateway koppling token återkalla",
   "152ac21fae301582": "importera mcp servrar claude codex grok cursor kiro antigravity konfiguration",
   "9218dce2812c9f0d": "tillåt inaktivera aktivera öppna styr förhandsvisning verktyg sessioner projekt åsidosätt",
+  "9080802654be7b3e": "chrome edge webbläsare profil tillägg playwright token inloggad cookies flikgrupp full åtkomst agent",
   "81aca3de1b2118ca": "enhetsvärdar ssh fjärr mac mini identitet nyckel anslutning eas expo moln simlock pool gateway lokala simulatorer",
   "13af20be1cca2a7e": "Agenter kan använda enheter",
   "6acc981c55b72099": "tillåt simulator emulator ios android styr verktyg sessioner",

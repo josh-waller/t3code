@@ -61,8 +61,22 @@ export const T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH = deviceToolInstr
   ` Load them with ToolSearch \`select:${T3_CODE_DEVICE_TOOLS.map((tool) => `mcp__t3-code__${tool}`).join(",")}\`.`,
 );
 
+const T3_CODE_CHROME_TOOLS = ["chrome_js", "chrome_reset"];
+
+const chromeToolInstructions = (loadTools: string) => `## Your Chrome
+
+\`chrome_js\` drives the user's own signed-in Chrome in a tab group it owns. Use it only when the user asks for their Chrome or the task needs their existing sign-ins. Dev servers and public pages stay on \`preview_*\`.${loadTools} Batch steps in one call; \`chrome.help()\` lists the API. Call \`chrome_reset\` when done.`;
+
+/** Chrome guidance for sessions holding the `chrome` capability. */
+export const T3_CODE_CHROME_TOOL_INSTRUCTIONS = chromeToolInstructions("");
+
+/** Claude Code defers MCP tools behind ToolSearch, so Claude's copy says how to load them. */
+export const T3_CODE_CHROME_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH = chromeToolInstructions(
+  ` Load them with ToolSearch \`select:${T3_CODE_CHROME_TOOLS.map((tool) => `mcp__t3-code__${tool}`).join(",")}\`.`,
+);
+
 const T3_CODE_ACP_DEFERRED_PROXY_INSTRUCTIONS =
-  "Deferred T3 tools: only core orchestration tools, `tool_search`, and `tool_call` are declared directly. For any T3 tool not declared directly (including `delegate_task` if omitted, or optional tools like `preview_*`, `device_*`, `html_preview`, `html_render`, `t3_thread_*`, `t3_project_*`, `t3_worktree_*`, pull requests, `schedule_task`, `request_secret`, etc.), call `tool_search` to get its schema and `tool_call({ name, arguments })` to run it.";
+  "Deferred T3 tools: only core orchestration tools, `tool_search`, and `tool_call` are declared directly. For any T3 tool not declared directly (including `delegate_task` if omitted, or optional tools like `preview_*`, `device_*`, `chrome_*`, `html_preview`, `html_render`, `t3_thread_*`, `t3_project_*`, `t3_worktree_*`, pull requests, `schedule_task`, `request_secret`, etc.), call `tool_search` to get its schema and `tool_call({ name, arguments })` to run it.";
 
 // ACP only: some ACP agents accept the injected MCP server but never expose
 // its tools, so they need the terminal transport other harnesses never use.
@@ -80,6 +94,7 @@ export interface T3AcpInstructionState {
   readonly interactionMode: ProviderInteractionMode;
   readonly hasT3Mcp: boolean;
   readonly hasDeviceTools: boolean;
+  readonly hasChromeTools: boolean;
   readonly toolExposure?: McpToolExposureMode | undefined;
 }
 
@@ -95,6 +110,7 @@ export function t3AcpPromptWithInstructions(input: {
     input.previousState?.interactionMode === input.state.interactionMode &&
     input.previousState.hasT3Mcp === input.state.hasT3Mcp &&
     input.previousState.hasDeviceTools === input.state.hasDeviceTools &&
+    input.previousState.hasChromeTools === input.state.hasChromeTools &&
     input.previousState.toolExposure === input.state.toolExposure
   ) {
     return input.prompt;
@@ -107,6 +123,7 @@ export function t3AcpPromptWithInstructions(input: {
       ? [
           T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim(),
           ...(input.state.hasDeviceTools ? [T3_CODE_DEVICE_TOOL_INSTRUCTIONS] : []),
+          ...(input.state.hasChromeTools ? [T3_CODE_CHROME_TOOL_INSTRUCTIONS] : []),
           T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim(),
           ...(input.state.toolExposure === "deferred-proxy"
             ? [T3_CODE_ACP_DEFERRED_PROXY_INSTRUCTIONS]
@@ -118,10 +135,12 @@ export function t3AcpPromptWithInstructions(input: {
   return `<t3_code_instructions>\n${instructions.join("\n\n")}\n</t3_code_instructions>\n\n<user_request>\n${input.prompt}\n</user_request>`;
 }
 
-const orchestrationInstructions = (hasDeviceTools: boolean) =>
-  hasDeviceTools
-    ? `${T3_CODE_ORCHESTRATION_INSTRUCTIONS}\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS}\n`
-    : T3_CODE_ORCHESTRATION_INSTRUCTIONS;
+const orchestrationInstructions = (hasDeviceTools: boolean, hasChromeTools: boolean) =>
+  [
+    T3_CODE_ORCHESTRATION_INSTRUCTIONS,
+    ...(hasDeviceTools ? [`${T3_CODE_DEVICE_TOOL_INSTRUCTIONS}\n`] : []),
+    ...(hasChromeTools ? [`${T3_CODE_CHROME_TOOL_INSTRUCTIONS}\n`] : []),
+  ].join("\n");
 
 function prependT3OrchestrationInstructions(prompt: string, instructions: string): string {
   return `<t3_code_orchestration_instructions>${instructions.trim()}</t3_code_orchestration_instructions>\n\n<user_request>\n${prompt}\n</user_request>`;
@@ -132,19 +151,26 @@ export function t3OrchestrationPrompt(input: {
   readonly prompt: string;
   readonly hasT3Mcp: boolean;
   readonly hasDeviceTools: boolean;
+  readonly hasChromeTools: boolean;
   readonly orchestrationDelivered: boolean;
   readonly deviceInstructionsDelivered: boolean;
+  readonly chromeInstructionsDelivered: boolean;
   /** Guidance for this provider's own tools, sent until `providerInstructionsDelivered`. */
   readonly providerInstructions?: string;
   readonly providerInstructionsDelivered?: boolean;
 }): string {
   if (!input.hasT3Mcp) return input.prompt;
   const instructions = [
-    !input.orchestrationDelivered
-      ? orchestrationInstructions(input.hasDeviceTools)
-      : input.hasDeviceTools && !input.deviceInstructionsDelivered
-        ? T3_CODE_DEVICE_TOOL_INSTRUCTIONS
-        : undefined,
+    ...(input.orchestrationDelivered
+      ? [
+          input.hasDeviceTools && !input.deviceInstructionsDelivered
+            ? T3_CODE_DEVICE_TOOL_INSTRUCTIONS
+            : undefined,
+          input.hasChromeTools && !input.chromeInstructionsDelivered
+            ? T3_CODE_CHROME_TOOL_INSTRUCTIONS
+            : undefined,
+        ]
+      : [orchestrationInstructions(input.hasDeviceTools, input.hasChromeTools)]),
     input.providerInstructionsDelivered === true ? undefined : input.providerInstructions,
   ].flatMap((part) => (part === undefined ? [] : [part.trim()]));
   return instructions.length === 0
@@ -155,6 +181,7 @@ export function t3OrchestrationPrompt(input: {
 export function t3OrchestrationSystemPrompt(
   hasT3Mcp: boolean,
   hasDeviceTools: boolean,
+  hasChromeTools: boolean,
 ): string | undefined {
-  return hasT3Mcp ? orchestrationInstructions(hasDeviceTools) : undefined;
+  return hasT3Mcp ? orchestrationInstructions(hasDeviceTools, hasChromeTools) : undefined;
 }

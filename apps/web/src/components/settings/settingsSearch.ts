@@ -1221,6 +1221,17 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("allow disable enable open drive preview tools sessions project override")],
   },
   {
+    id: "agent-chrome-control",
+    title: msg("Signed-in Chrome"),
+    to: "/settings/browser",
+    scope: "environment-defaults",
+    searchTerms: [
+      msg(
+        "chrome edge browser profile extension playwright token signed in logged in cookies tab group full access agent",
+      ),
+    ],
+  },
+  {
     id: "device-sources",
     title: msg("Device sources"),
     to: "/settings/devices",

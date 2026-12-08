@@ -16203,6 +16203,10 @@
       "v": "v"
     }
   ],
+  "80e540c8cbd2ebe5": "Automatisch erkennen (das Profil mit der Erweiterung)",
+  "0450d2cb412d7c3a": "Aktualisieren",
+  "2eb846cf56bffaac": "Browserprofil",
+  "3b7764edc2f2b550": "Erweiterungstoken",
   "e2965944edd98775": "t3 konnte nicht installiert werden",
   "53d25c6a8148e181": "t3 konnte nicht entfernt werden",
   "c5e4d388ae5d901d": "t3 konnte nicht zu PATH hinzugefügt werden",
@@ -16871,6 +16875,23 @@
   "0af5347acc9ee0af": "Expo-Host bearbeiten",
   "35a8914ed3a5e295": "Expo-Zugriffstoken",
   "e2308f51e089a1a7": "Optional",
+  "2f8a380ad3bc318b": "Verbindung wird hergestellt… Bestätige die Verbindung im Browser.",
+  "09917089c983b034": "Speichere zuerst, um ein Token aus einem Secret-Anbieter zu testen.",
+  "4032660cb3813201": "Öffnet einen Tab im gewählten Profil, um die Erweiterung zu prüfen, und schließt ihn danach.",
+  "0ab0734ee3328af9": "Angemeldetes Chrome einrichten",
+  "34d8bfecbfe3884b": "Agenten in Threads mit Vollzugriff arbeiten in ihrer eigenen Tab-Gruppe in dem Browser, den du auf dem Rechner dieser Umgebung auswählst – angemeldet als du. Die Verbindung gibt ihnen dennoch Zugriff auf Browserebene auf die angemeldeten Sitzungen in diesem Profil.",
+  "b702e8d25a20f444": "Diese Verbindung kann die Browser auf dem Rechner dieser Umgebung nicht lesen.",
+  "f6a1b338813fc067": "Die Steuerung des angemeldeten Chrome ist auf dem Betriebssystem dieses Servers nicht verfügbar.",
+  "bbb6c6830a2b35f0": "1. Browser und Profil auswählen",
+  "ee587e6d0b026636": "Erkannt",
+  "d95bb1cd5cdf67d8": "Nicht gefunden",
+  "eab521479ed8248d": "Erweiterung installiert",
+  "e9494882698860c8": "2. Playwright-Erweiterung installieren",
+  "6daf41283bb66365": "Installiere die Playwright Extension von Microsoft in diesem Profil und aktualisiere dann, um zu prüfen, ob sie gefunden wird.",
+  "a7587952bc3f257f": "Chrome Web Store öffnen",
+  "0e3fb2e1fbe71960": "3. Erweiterungstoken (optional)",
+  "4e9a7fa9dff6bf67": "Token löschen",
+  "fc0441a867ad297a": "Lass das Feld leer, um jede Verbindung im Browser zu bestätigen. Füge das Token aus den Einstellungen der Erweiterung ein, um ohne Nachfrage zu verbinden; es funktioniert nur mit diesem Profil.",
   "10836f7feddfb797": "Zugriffstoken entfernen",
   "5b82a3d7ae2b8358": "Expo-Konto wird geprüft…",
   "fdebafe2d78433fd": "Prüfe das Expo-Konto, bevor du ein Projekt auswählst.",
@@ -17268,6 +17289,24 @@
   "b8769de4131b9f99": "Agenten den gemeinsamen Browser nutzen lassen. Projekte können das überschreiben.",
   "02115dc63dd76d95": "Standard-Browserzugriff auf Standard zurücksetzen",
   "cc274ca68179cb42": "Browserzugriff für Agenten",
+  "cf2c690eb5fc6d6f": "Lass Agenten ihre eigene Tab-Gruppe in deinem angemeldeten Chrome oder Edge auf dem Rechner dieser Umgebung steuern. Nur Threads mit Vollzugriff können es nutzen, ab ihrer nächsten Agentensitzung.",
+  "7a332af35b5b5439": [["browser"], " · Profil automatisch erkennen"],
+  "485341c7fd7330d9": [["browser"], " · ", ["profile"]],
+  "5fe6686b5cc6a4f1": "Jede Verbindung im Browser bestätigen",
+  "92323a6a2bf69d0f": "Gespeichertes Token, keine Nachfrage",
+  "d72094d85bc8b295": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aktive Sitzung"],
+        "other": [["count"], " aktive Sitzungen"]
+      }
+    ]
+  ],
+  "8dee902cf45c1f0e": "Wähle eine einzelne Umgebung aus, um es einzurichten.",
+  "4ed39e64d99fb554": "Einrichten",
+  "0888a78d2e91e897": "Angemeldetes Chrome",
   "3d0196e1070ccbe0": "Die schwebende Vorschau anzeigen, wenn ein Agent einen Browser oder ein Gerät öffnet, sofern der Agent nichts anderes angibt, und wenn du das rechte Panel schließt.",
   "764b9b9c1633148c": "Schwebende Vorschau automatisch anzeigen auf Standard zurücksetzen",
   "895464babf5c9670": "Schwebende Vorschau automatisch anzeigen",
@@ -17306,6 +17345,7 @@
       "i": 1
     }
   ],
+  "1ad53b45c47811ee": "Auf diesem Server nicht unterstützt",
   "093c68324c1b1280": "Profil hinzufügen",
   "1f404c456e5b2a0b": "Leeres Profil",
   "d7671e975097e9e4": "Du hast das Profillimit erreicht",
@@ -18857,6 +18897,7 @@
   "efb19324bb4104ae": ["Referenz für ", ["label"]],
   "7b4a7b001b62dc5e": [["label"], " prüfen"],
   "5207923ffaa3ba45": ["Spracheingabe · ", ["provider"]],
+  "6c4109d2d100e266": "Angemeldetes Chrome · Erweiterungstoken",
   "f4c41486b4a774b1": "Keine Geheimnisanbieter konfiguriert.",
   "64f4418aeb64d5dc": "Füge ein 1Password-Konto hinzu und wähle es dann als Quelle einer Anbietervariable.",
   "89f807b5e63060fe": "Kontosichtbarkeit umschalten",
@@ -21204,6 +21245,7 @@
   "d0a704131bf21945": "werkzeuge tools mcp server hinzufügen bearbeiten entfernen anmelden abmelden oauth gateway connector token widerrufen",
   "152ac21fae301582": "importieren übernehmen mcp server claude codex grok cursor kiro antigravity konfiguration",
   "9218dce2812c9f0d": "erlauben deaktivieren aktivieren öffnen steuern vorschau tools sitzungen projekt überschreiben",
+  "9080802654be7b3e": "chrome edge browser profil erweiterung playwright token angemeldet eingeloggt cookies tab-gruppe vollzugriff agent",
   "81aca3de1b2118ca": "gerät hosts ssh remote mac mini identität schlüssel verbindung eas expo cloud simlock pool gateway lokale simulatoren",
   "13af20be1cca2a7e": "Agenten können Geräte nutzen",
   "6acc981c55b72099": "erlauben simulator emulator ios android steuern tools sitzungen",

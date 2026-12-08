@@ -3,6 +3,7 @@ import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
   CommandId,
+  isDelegatedAppThread,
   isOrchestrationV2WorkActive,
   ModelSelection,
   type OrchestrationV2AppThread,
@@ -571,6 +572,7 @@ export const layerWithOptions = (
             return {
               browser: true,
               device: false,
+              chrome: false,
               tools: EMPTY_MCP_PROVIDER_SESSION_TOOLS,
             };
           return yield* Effect.gen(function* () {
@@ -594,6 +596,7 @@ export const layerWithOptions = (
                     settings.enableDeviceSupport &&
                     !deviceOverridden &&
                     settings.enableAgentDeviceAccess,
+                  chrome: settings.agentChrome.enabled,
                   // Project tool settings are keyed by id, so they apply without the project.
                   tools: yield* withEnvironmentReferences(
                     threadId,
@@ -605,6 +608,7 @@ export const layerWithOptions = (
             return {
               browser: effective.enableAgentBrowserAccess,
               device: settings.enableDeviceSupport && effective.enableAgentDeviceAccess,
+              chrome: settings.agentChrome.enabled,
               tools: yield* withEnvironmentReferences(
                 threadId,
                 resolveAgentTools(settings, thread.projectId, thread.toolOverrides),
@@ -614,7 +618,7 @@ export const layerWithOptions = (
             Effect.catch((cause) =>
               Effect.gen(function* () {
                 yield* Effect.logWarning(
-                  "Could not resolve agent access; withholding browser, device and user MCP servers.",
+                  "Could not resolve agent access; withholding browser, device, Chrome and user MCP servers.",
                   { threadId, cause },
                 );
                 // Servers can be withheld, but skills belong to the provider: every skill still
@@ -631,6 +635,7 @@ export const layerWithOptions = (
                 return {
                   browser: false,
                   device: false,
+                  chrome: false,
                   tools: agentTools([], [...lastKnown, ...threadOff]),
                 };
               }),
@@ -764,13 +769,32 @@ export const layerWithOptions = (
                 const {
                   browser: browserToolsAvailable,
                   device: deviceToolsAvailable,
+                  chrome: chromeEnabled,
                   tools,
                 } = yield* agentAccessSettings(threadId);
+                const lineage = yield* projectionStore.getThread(threadId).pipe(
+                  Effect.map((thread) => ({
+                    subagent: thread.lineage.relationshipToParent === "subagent",
+                    followsAnotherAgent:
+                      isDelegatedAppThread(thread) || thread.linkOrigin !== undefined,
+                    fullAccess: thread.runtimeMode === "full-access",
+                  })),
+                  Effect.orElseSucceed(() => ({
+                    subagent: false,
+                    followsAnotherAgent: false,
+                    fullAccess: false,
+                  })),
+                );
+                const { subagent } = lineage;
+                // `chrome_js` refuses delegated, linked, and non-full-access threads, so they are never offered it.
+                const chromeToolsAvailable =
+                  chromeEnabled && lineage.fullAccess && !lineage.followsAnotherAgent;
                 const capabilities = new Set<
                   import("../mcp/McpInvocationContext.ts").McpCapability
                 >(["orchestration", "worktree", "pull-requests", "issues"]);
                 if (browserToolsAvailable) capabilities.add("preview");
                 if (deviceToolsAvailable) capabilities.add("device");
+                if (chromeToolsAvailable) capabilities.add("chrome");
                 const backgroundWait = yield* registry.get(providerInstanceId).pipe(
                   Effect.flatMap((adapter) => adapter.getCapabilities()),
                   Effect.map((adapter) => adapter.tools.supportsBackgroundWait === true),
@@ -779,10 +803,6 @@ export const layerWithOptions = (
                 if (Option.getOrElse(backgroundWait, () => false)) {
                   capabilities.add("background-wait");
                 }
-                const subagent = yield* projectionStore.getThread(threadId).pipe(
-                  Effect.map((thread) => thread.lineage.relationshipToParent === "subagent"),
-                  Effect.orElseSucceed(() => false),
-                );
                 const existing = yield* mcpSessions.read(threadId);
                 if (existing !== undefined) {
                   // Reserve before async validation so release cannot revoke between validation and reservation.
@@ -804,6 +824,7 @@ export const layerWithOptions = (
                     resolved.thread.providerInstanceId === providerInstanceId &&
                     resolved.capabilities.has("preview") === browserToolsAvailable &&
                     resolved.capabilities.has("device") === deviceToolsAvailable &&
+                    resolved.capabilities.has("chrome") === chromeToolsAvailable &&
                     // A failed capability read cannot tell that the live credential is wrong.
                     (Option.isNone(backgroundWait) ||
                       resolved.capabilities.has("background-wait") === backgroundWait.value) &&

@@ -636,6 +636,7 @@ describe("SERVER_SETTINGS_DEFAULTS_DIGEST", () => {
     const digestInput = {
       defaults: encodedDefaults,
       nested: [
+        "agentChrome",
         "agentFeedback",
         "cloudSpeechCredentials",
         "observability",

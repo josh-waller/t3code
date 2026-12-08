@@ -2907,6 +2907,8 @@
   "080216bcb7953282": "Przeglądarka podglądu",
   "cc274ca68179cb42": "Dostęp agenta do przeglądarki",
   "f10b70ce3d236ea6": "Pozwalaj agentom używać przeglądarki podglądu w aplikacji.",
+  "0888a78d2e91e897": "Zalogowany Chrome",
+  "e3ce64f52d3dfa3f": "Pozwól wątkom z pełnym dostępem sterować własną grupą kart w Twoim zalogowanym Chrome lub Edge na maszynie serwera. Przeglądarkę i profil skonfigurujesz w aplikacji desktopowej lub webowej.",
   "053874d81eaeaa89": "Limity użycia",
   "0b9bf3c26e587da8": "Wznawiaj po limitach użycia",
   "537b13fd9a0e132a": "Automatycznie wznawiaj wątki, gdy ich limity użycia się resetują. Możesz anulować automatyczne wznawianie w każdym wątku.",

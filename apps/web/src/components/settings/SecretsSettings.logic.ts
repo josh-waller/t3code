@@ -26,6 +26,7 @@ type SecretUseSettings = Pick<
   | "easDeviceHosts"
   | "simlockDeviceHosts"
   | "cloudSpeechCredentials"
+  | "agentChrome"
 >;
 
 interface SecretProviderUse {
@@ -124,5 +125,14 @@ export function secretProviderUses(
           ]
         : [];
     }),
+    ...(isSecretReference(settings.agentChrome.extensionToken) &&
+    settings.agentChrome.extensionToken.provider === providerId
+      ? [
+          {
+            id: "agent-chrome:extensionToken",
+            label: resolve(msg("Signed-in Chrome · Extension token")),
+          },
+        ]
+      : []),
   ];
 }

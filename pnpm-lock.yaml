@@ -1170,6 +1170,9 @@ importers:
       '@t3tools/source-control-tanstack-source':
         specifier: workspace:*
         version: link:../../packages/source-control-tanstack-source
+      acorn:
+        specifier: 8.16.0
+        version: 8.16.0
       character-entities:
         specifier: 2.0.2
         version: 2.0.2
@@ -1227,6 +1230,9 @@ importers:
       undici:
         specifier: 8.12.4
         version: 8.12.4
+      ws:
+        specifier: 8.22.0
+        version: 8.22.0
       yaml:
         specifier: ^2.9.0
         version: 2.9.0
@@ -1288,6 +1294,9 @@ importers:
       '@types/proper-lockfile':
         specifier: ^4.1.4
         version: 4.1.4
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
       '@types/yauzl':
         specifier: ^3.4.0
         version: 3.4.0

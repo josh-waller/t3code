@@ -15937,6 +15937,10 @@
       "v": "v"
     }
   ],
+  "80e540c8cbd2ebe5": "Auto-detect (the profile with the extension)",
+  "0450d2cb412d7c3a": "Refresh",
+  "2eb846cf56bffaac": "Browser profile",
+  "3b7764edc2f2b550": "Extension token",
   "e2965944edd98775": "Could not install t3",
   "53d25c6a8148e181": "Could not remove t3",
   "c5e4d388ae5d901d": "Could not add t3 to PATH",
@@ -16589,6 +16593,23 @@
   "0af5347acc9ee0af": "Edit Expo host",
   "35a8914ed3a5e295": "Expo access token",
   "e2308f51e089a1a7": "Optional",
+  "2f8a380ad3bc318b": "Connecting… Approve the connection in the browser.",
+  "09917089c983b034": "Save to test a token from a secret provider.",
+  "4032660cb3813201": "Opens a tab in the chosen profile to check the extension, then closes it.",
+  "0ab0734ee3328af9": "Set up signed-in Chrome",
+  "34d8bfecbfe3884b": "Agents in Full access threads work in their own tab group in the browser you choose on this environment's machine, signed in as you. Connecting still gives them browser-level access to the signed-in sessions in that profile.",
+  "b702e8d25a20f444": "This connection cannot read the browsers on this environment's machine.",
+  "f6a1b338813fc067": "Signed-in Chrome control is not available on this server's operating system.",
+  "bbb6c6830a2b35f0": "1. Choose a browser and profile",
+  "ee587e6d0b026636": "Detected",
+  "d95bb1cd5cdf67d8": "Not found",
+  "eab521479ed8248d": "Extension installed",
+  "e9494882698860c8": "2. Install the Playwright extension",
+  "6daf41283bb66365": "Install Microsoft's Playwright Extension in that profile, then refresh to confirm it is found.",
+  "a7587952bc3f257f": "Open the Chrome Web Store",
+  "0e3fb2e1fbe71960": "3. Extension token (optional)",
+  "4e9a7fa9dff6bf67": "Clear token",
+  "fc0441a867ad297a": "Leave it blank to approve each connection in the browser. Paste the token shown in the extension's settings to connect without a prompt; it works only with that profile.",
   "10836f7feddfb797": "Clear access token",
   "5b82a3d7ae2b8358": "Checking the Expo account…",
   "fdebafe2d78433fd": "Check the Expo account before choosing a project.",
@@ -16981,6 +17002,24 @@
   "b8769de4131b9f99": "Allow agents to use the shared browser. Projects can override it.",
   "02115dc63dd76d95": "Reset default browser access to default",
   "cc274ca68179cb42": "Agent browser access",
+  "cf2c690eb5fc6d6f": "Let agents drive their own tab group in your signed-in Chrome or Edge on this environment's machine. Only Full access threads can use it, from their next agent session.",
+  "7a332af35b5b5439": [["browser"], " · Auto-detect profile"],
+  "485341c7fd7330d9": [["browser"], " · ", ["profile"]],
+  "5fe6686b5cc6a4f1": "Approve each connection in the browser",
+  "92323a6a2bf69d0f": "Saved token, no prompt",
+  "d72094d85bc8b295": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " active session"],
+        "other": [["count"], " active sessions"]
+      }
+    ]
+  ],
+  "8dee902cf45c1f0e": "Select one environment to set it up.",
+  "4ed39e64d99fb554": "Set up",
+  "0888a78d2e91e897": "Signed-in Chrome",
   "3d0196e1070ccbe0": "Show the floating preview when an agent opens a browser or device unless the agent says otherwise, and when you close the right panel.",
   "764b9b9c1633148c": "Reset auto-show floating preview to default",
   "895464babf5c9670": "Auto-show floating preview",
@@ -17019,6 +17058,7 @@
       "i": 1
     }
   ],
+  "1ad53b45c47811ee": "Not supported on this server",
   "093c68324c1b1280": "Add profile",
   "1f404c456e5b2a0b": "Blank profile",
   "d7671e975097e9e4": "You’ve reached the profile limit",
@@ -18571,6 +18611,7 @@
   "efb19324bb4104ae": [["label"], " reference"],
   "7b4a7b001b62dc5e": ["Check ", ["label"]],
   "5207923ffaa3ba45": ["Voice · ", ["provider"]],
+  "6c4109d2d100e266": "Signed-in Chrome · Extension token",
   "f4c41486b4a774b1": "No secret providers configured.",
   "64f4418aeb64d5dc": "Add a 1Password account, then pick it as the source of a provider variable.",
   "89f807b5e63060fe": "Toggle account visibility",
@@ -20870,6 +20911,7 @@
   "d0a704131bf21945": "tools mcp server add edit remove sign in sign out oauth gateway connector token revoke",
   "152ac21fae301582": "import mcp servers claude codex grok cursor kiro antigravity config",
   "9218dce2812c9f0d": "allow disable enable open drive preview tools sessions project override",
+  "9080802654be7b3e": "chrome edge browser profile extension playwright token signed in logged in cookies tab group full access agent",
   "81aca3de1b2118ca": "device hosts ssh remote mac mini identity key connection eas expo cloud simlock pool gateway local simulators",
   "13af20be1cca2a7e": "Agents can use devices",
   "6acc981c55b72099": "allow simulator emulator ios android drive tools sessions",

@@ -2642,6 +2642,19 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:list-text-generator-models",
       tag: WS_METHODS.serverListTextGeneratorModels,
     }),
+    chromeStatus: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chrome-status",
+      tag: WS_METHODS.chromeStatus,
+    }),
+    chromeTestConnection: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chrome-test-connection",
+      tag: WS_METHODS.chromeTestConnection,
+      // A test answers for the settings it was given, so only an identical one may share it.
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => JSON.stringify([environmentId, input]),
+      },
+    }),
     retryResourceTelemetry: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:retry-resource-telemetry",
       tag: WS_METHODS.serverRetryResourceTelemetry,

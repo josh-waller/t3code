@@ -1,6 +1,8 @@
 import {
   type EnvironmentId,
+  isDelegatedAppThread,
   type OrchestrationV2LinkOrigin,
+  type OrchestrationV2ThreadShell,
   OrchestratorMcpEnvironmentTarget,
   OrchestratorMcpFailure,
   type ProviderInteractionMode,
@@ -173,6 +175,41 @@ export const actsAsCaller = <P, A, E, R>(handle: (params: P) => Effect.Effect<A,
         Effect.andThen(writingCaller),
         Effect.flatMap(() => handle(params)),
       ),
+    undefined,
+  );
+
+/**
+ * Drives something of the user's outside every workspace, such as their signed-in browser. Only
+ * a full-access thread the user runs may: delegated and linked work follow another agent's
+ * instructions. `what` follows "can" in a refusal.
+ */
+export const controlsHost = <P, A, E, R>(
+  what: string,
+  handle: (params: P, thread: OrchestrationV2ThreadShell) => Effect.Effect<A, E, R>,
+) =>
+  declare(
+    (params: P) =>
+      Effect.gen(function* () {
+        const scope = yield* requireThreadCaller;
+        const caller = yield* writingCaller;
+        const thread = caller.caller;
+        if (thread === undefined) return yield* unavailable();
+        if (
+          scope.thread.subagent === true ||
+          isDelegatedAppThread(thread) ||
+          callerLinkOrigin(caller) !== undefined
+        ) {
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: `Only a thread the user runs can ${what}. This one is a delegated task or was started through a linked environment. Report what you need to the thread that started it.`,
+          });
+        }
+        yield* assertFullAccess(
+          caller,
+          `Only a full-access thread can ${what}. This one runs in ${caller.limits.runtimeMode}/${caller.limits.interactionMode}. Do not retry: the user can switch the thread to Full access.`,
+        );
+        return yield* handle(params, thread);
+      }),
     undefined,
   );
 
@@ -446,6 +483,7 @@ const linksUnavailable = new OrchestratorMcpFailure({
 const THREAD_ONLY = new Set<unknown>([
   McpInvocationContext.hiddenFromOutsideClients,
   McpInvocationContext.hiddenWithoutBackgroundWait,
+  McpInvocationContext.hiddenWithoutChrome,
 ]);
 
 /**

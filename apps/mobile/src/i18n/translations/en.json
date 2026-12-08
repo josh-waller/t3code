@@ -2770,6 +2770,8 @@
   "080216bcb7953282": "Preview browser",
   "cc274ca68179cb42": "Agent browser access",
   "f10b70ce3d236ea6": "Allow agents to use the in-app preview browser.",
+  "0888a78d2e91e897": "Signed-in Chrome",
+  "e3ce64f52d3dfa3f": "Let Full access threads drive their own tab group in your signed-in Chrome or Edge on the server's machine. Set up the browser and profile in the desktop or web app.",
   "053874d81eaeaa89": "Usage limits",
   "0b9bf3c26e587da8": "Resume after usage limits",
   "537b13fd9a0e132a": "Automatically resume threads when their usage limits reset. You can cancel auto-resume in each thread.",

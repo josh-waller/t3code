@@ -714,6 +714,30 @@ export function ServerSettingsScreen() {
                 m(msg("Agent browser access")),
                 m(msg("Allow agents to use the in-app preview browser.")),
               )}
+              {projectSelected ? null : (
+                <ToggleRow
+                  title={m(msg("Signed-in Chrome"))}
+                  description={
+                    managed("agentChrome") ??
+                    m(
+                      msg(
+                        "Let Full access threads drive their own tab group in your signed-in Chrome or Edge on the server's machine. Set up the browser and profile in the desktop or web app.",
+                      ),
+                    )
+                  }
+                  value={
+                    displayTargets.every(
+                      (target) =>
+                        target.settings.agentChrome.enabled ===
+                        reference.settings.agentChrome.enabled,
+                    )
+                      ? reference.settings.agentChrome.enabled
+                      : null
+                  }
+                  disabled={disabledFor("agentChrome")}
+                  onChange={(value) => write({ agentChrome: { enabled: value } })}
+                />
+              )}
             </GroupedSection>
             {!projectSelected && autoSettleRef !== null ? (
               <GroupedSection title={m(msg("Usage limits"))}>

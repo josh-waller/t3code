@@ -62,6 +62,7 @@
     "@t3tools/source-control-github": "workspace:*",
     "@t3tools/source-control-gitlab": "workspace:*",
     "@t3tools/source-control-tanstack-source": "workspace:*",
+    "acorn": "8.16.0",
     "character-entities": "2.0.2",
     "character-entities-legacy": "3.0.0",
     "diff": "8.0.3",
@@ -81,6 +82,7 @@
     "tldts": "catalog:",
     "transcribe-cpp": "0.4.1",
     "undici": "catalog:",
+    "ws": "catalog:",
     "yaml": "catalog:",
     "yauzl": "^3.4.0",
     "zod": "^4.6.5"
@@ -103,6 +105,7 @@
     "@t3tools/web": "workspace:*",
     "@types/node": "catalog:",
     "@types/proper-lockfile": "^4.1.4",
+    "@types/ws": "catalog:",
     "@types/yauzl": "^3.4.0",
     "effect-acp": "workspace:*",
     "effect-codex-app-server": "workspace:*",

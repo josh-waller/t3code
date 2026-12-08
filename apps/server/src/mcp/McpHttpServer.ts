@@ -37,9 +37,11 @@ import { parseBearerToken } from "../auth/EnvironmentAuth.ts";
 import * as SessionStore from "../auth/SessionStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as ChromeControl from "../chrome/ChromeControl.ts";
 import * as DeviceService from "../device/DeviceService.ts";
 import * as HtmlRender from "../htmlRender/HtmlRender.ts";
 import * as MilestoneEvents from "../milestones/MilestoneEvents.ts";
+import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
@@ -119,6 +121,8 @@ import {
   DeviceScreenshotToolkit,
   DeviceStandardToolkit,
 } from "./toolkits/device/tools.ts";
+import * as ChromeHandlers from "./toolkits/chrome/handlers.ts";
+import { ChromeJsTool, ChromeJsToolkit, ChromeResetToolkit } from "./toolkits/chrome/tools.ts";
 import * as HtmlHandlers from "./toolkits/html/handlers.ts";
 import { MessageToolkit } from "./toolkits/message/tools.ts";
 import * as MessageHandlers from "./toolkits/message/handlers.ts";
@@ -939,6 +943,30 @@ const imageToolFailure =
     }).pipe(Effect.as(result));
   };
 
+const screenshotToolResult = (encodedResult: unknown) => {
+  const { screenshot, ...rest } = encodedResult as ImageToolResult;
+  const metadata = {
+    ...rest,
+    screenshot: {
+      mimeType: screenshot.mimeType,
+      width: screenshot.width,
+      height: screenshot.height,
+    },
+  };
+  return new McpSchema.CallToolResult({
+    isError: false,
+    structuredContent: metadata,
+    content: [
+      { type: "text", text: JSON.stringify(metadata) },
+      {
+        type: "image" as const,
+        data: new Uint8Array(Buffer.from(screenshot.data, "base64")),
+        mimeType: screenshot.mimeType,
+      },
+    ],
+  });
+};
+
 /**
  * `McpServer.toolkit` serializes every result as JSON text, which is the wrong
  * shape for a screenshot: the model needs image content.
@@ -959,6 +987,7 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
   >,
   operation: string,
   failureText: string | ((error: E) => string),
+  toResult: (encodedResult: unknown) => McpSchema.CallToolResult = screenshotToolResult,
 ) {
   const server = yield* McpServer.McpServer;
   yield* server.addTool({
@@ -988,31 +1017,7 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
           Effect.provideService(McpInvocationContext.McpInvocationContext, invocation),
           Effect.matchCauseEffect({
             onFailure: imageToolFailure(tool.name, operation, failureText),
-            onSuccess: ({ encodedResult }) => {
-              const { screenshot, ...rest } = encodedResult as ImageToolResult;
-              const metadata = {
-                ...rest,
-                screenshot: {
-                  mimeType: screenshot.mimeType,
-                  width: screenshot.width,
-                  height: screenshot.height,
-                },
-              };
-              return Effect.succeed(
-                new McpSchema.CallToolResult({
-                  isError: false,
-                  structuredContent: metadata,
-                  content: [
-                    { type: "text", text: JSON.stringify(metadata) },
-                    {
-                      type: "image" as const,
-                      data: new Uint8Array(Buffer.from(screenshot.data, "base64")),
-                      mimeType: screenshot.mimeType,
-                    },
-                  ],
-                }),
-              );
-            },
+            onSuccess: ({ encodedResult }) => Effect.succeed(toResult(encodedResult)),
           }),
         );
       }),
@@ -1050,6 +1055,53 @@ const registerDeviceScreenshot = Effect.fn("McpHttpServer.registerDeviceScreensh
 
 const isOrchestratorMcpFailure = Schema.is(OrchestratorMcpFailure);
 const isDeviceToolError = Schema.is(DeviceToolError);
+
+/** The REPL's output as the agent wrote it, then each screenshot the code took. */
+const chromeJsToolResult = (encodedResult: unknown) => {
+  const { ok, text, error, images } =
+    encodedResult as (typeof ChromeJsTool.successSchema)["Encoded"];
+  const output = [text, error].filter(Boolean).join("\n");
+  return new McpSchema.CallToolResult({
+    isError: !ok,
+    content: [
+      // Providers reject an empty text block, and a result with no content at all.
+      ...(output === "" && images.length > 0
+        ? []
+        : [{ type: "text" as const, text: output || "(no output)" }]),
+      ...images.map((image) => ({
+        type: "image" as const,
+        data: new Uint8Array(Buffer.from(image.data, "base64")),
+        mimeType: image.mimeType,
+      })),
+    ],
+  });
+};
+
+const registerChromeJs = Effect.fn("McpHttpServer.registerChromeJs")(function* () {
+  const chrome = yield* ChromeControl.ChromeControl;
+  const threads = yield* ThreadManagementService.ThreadManagementService;
+  const adapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
+  const built = yield* decodeAsAdvertised(ChromeJsToolkit);
+  yield* registerImageTool(
+    ChromeJsTool,
+    (payload) =>
+      built
+        .handle("chrome_js", payload)
+        .pipe(Stream.unwrap, Stream.run(Sink.last()), Effect.flatMap(Effect.fromOption)),
+    (effect) =>
+      effect.pipe(
+        Effect.provideService(ChromeControl.ChromeControl, chrome),
+        Effect.provideService(ThreadManagementService.ThreadManagementService, threads),
+        Effect.provideService(ProviderAdapterRegistry.ProviderAdapterRegistryV2, adapters),
+      ),
+    "execute",
+    (error) =>
+      isOrchestratorMcpFailure(error)
+        ? error.message
+        : (parameterValidationMessage(error) ?? "Chrome control failed."),
+    chromeJsToolResult,
+  );
+});
 
 const registerHtmlPreview = Effect.fn("McpHttpServer.registerHtmlPreview")(function* () {
   const htmlRender = yield* HtmlRender.HtmlRender;
@@ -1635,6 +1687,11 @@ export const layerDeviceToolkit = Layer.mergeAll(
   layerDeviceScreenshotRegistration,
 );
 
+export const layerChromeToolkit = Layer.mergeAll(
+  toolkitRegistration(ChromeResetToolkit, ChromeHandlers.layerReset),
+  imageToolRegistration(registerChromeJs(), ChromeHandlers.layerJs),
+);
+
 /**
  * `McpServer` for in-process calls, which provide `McpInvocationContext`
  * around `callTool` as the auth middleware does for each /mcp request.
@@ -1680,6 +1737,7 @@ export const layerTools = Layer.mergeAll(
   layerPullRequestsToolkit,
   layerIssuesToolkit,
   layerDeviceToolkit,
+  layerChromeToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
 );

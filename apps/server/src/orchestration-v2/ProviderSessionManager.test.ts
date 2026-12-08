@@ -309,6 +309,7 @@ function makeThreadCreatedEvent(input: {
   readonly threadId: ThreadId;
   readonly now: DateTime.Utc;
   readonly projectId?: ProjectId;
+  readonly runtimeMode?: OrchestrationV2AppThread["runtimeMode"];
   readonly delegatedBy?: ThreadId;
   readonly toolOverrides?: ThreadToolOverrides;
 }) {
@@ -330,7 +331,7 @@ function makeThreadCreatedEvent(input: {
       title: "Provider session manager",
       providerInstanceId: modelSelection.instanceId,
       modelSelection,
-      runtimeMode: "full-access",
+      runtimeMode: input.runtimeMode ?? "full-access",
       interactionMode: "default",
       branch: null,
       worktreePath: null,
@@ -958,6 +959,8 @@ function runBrowserAccessScenario(input: {
   readonly deviceOverride?: boolean;
   readonly enableAgentDeviceAccess?: boolean;
   readonly enableDeviceSupport?: boolean;
+  readonly agentChromeEnabled?: boolean;
+  readonly runtimeMode?: OrchestrationV2AppThread["runtimeMode"];
   readonly createThread?: boolean;
   readonly projectExists?: boolean;
   readonly delegatedBy?: ThreadId;
@@ -999,6 +1002,7 @@ function runBrowserAccessScenario(input: {
               threadId,
               now,
               projectId,
+              ...(input.runtimeMode === undefined ? {} : { runtimeMode: input.runtimeMode }),
               ...(input.delegatedBy === undefined ? {} : { delegatedBy: input.delegatedBy }),
               ...(input.toolOverrides === undefined ? {} : { toolOverrides: input.toolOverrides }),
             }),
@@ -1027,6 +1031,9 @@ function runBrowserAccessScenario(input: {
               ...(input.enableDeviceSupport === undefined
                 ? {}
                 : { enableDeviceSupport: input.enableDeviceSupport }),
+              ...(input.agentChromeEnabled === undefined
+                ? {}
+                : { agentChrome: { enabled: input.agentChromeEnabled } }),
               projectSettingsOverrides: {
                 [projectId]: {
                   enableAgentBrowserAccess: input.projectOverride,
@@ -5216,6 +5223,42 @@ it.effect("ProviderSessionManagerV2 withholds device tools while device support 
       "agent device access granted device tools with device support off for a missing project",
     );
   }),
+);
+
+it.effect(
+  "ProviderSessionManagerV2 advertises Chrome tools only to user-run full-access threads",
+  () =>
+    Effect.gen(function* () {
+      const fullAccess = yield* runBrowserAccessScenario({
+        enableAgentBrowserAccess: false,
+        projectOverride: false,
+        agentChromeEnabled: true,
+        runtimeMode: "full-access",
+      });
+      assert.isTrue(fullAccess?.capabilities?.has("chrome"));
+
+      for (const runtimeMode of ["approval-required", "auto-accept-edits", "auto"] as const) {
+        const restricted = yield* runBrowserAccessScenario({
+          enableAgentBrowserAccess: false,
+          projectOverride: false,
+          agentChromeEnabled: true,
+          runtimeMode,
+        });
+        assert.isFalse(
+          restricted?.capabilities?.has("chrome"),
+          `granted Chrome tools to a ${runtimeMode} thread`,
+        );
+      }
+
+      const delegated = yield* runBrowserAccessScenario({
+        enableAgentBrowserAccess: false,
+        projectOverride: false,
+        agentChromeEnabled: true,
+        runtimeMode: "full-access",
+        delegatedBy: ThreadId.make("thread-parent-chrome"),
+      });
+      assert.isFalse(delegated?.capabilities?.has("chrome"));
+    }),
 );
 
 // regression: #49432 the four-hour idle pin cap killed background work that dies with its process

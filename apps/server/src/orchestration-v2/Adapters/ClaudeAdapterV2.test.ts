@@ -84,7 +84,10 @@ import { attachmentRelativePath } from "../../attachmentStore.ts";
 import { WorkflowAgentTranscriptReadObserver } from "../workflowAgentTranscript.ts";
 import * as ServerConfig from "../../config.ts";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
-import { T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH } from "@t3tools/provider-core/server/orchestrationInstructions";
+import {
+  T3_CODE_CHROME_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH,
+  T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH,
+} from "@t3tools/provider-core/server/orchestrationInstructions";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { PreviewControlsToolkit } from "../../mcp/toolkits/previewControls/tools.ts";
 import { HtmlToolkit } from "../../mcp/toolkits/html/tools.ts";
@@ -737,7 +740,8 @@ describe("ClaudeAdapterV2 native protocol logging", () => {
 describe("ClaudeAdapterV2 T3 tool instructions", () => {
   const options = (input: {
     readonly mcp: boolean;
-    readonly deviceToolsAvailable: boolean;
+    readonly deviceToolsAvailable?: boolean;
+    readonly chromeToolsAvailable?: boolean;
     readonly agentFeedback?: "off" | "on-request" | "auto";
   }) =>
     ClaudeAdapterV2.makeClaudeQueryOptions({
@@ -751,7 +755,12 @@ describe("ClaudeAdapterV2 T3 tool instructions", () => {
       ...(input.mcp
         ? { mcpServers: { "t3-code": { type: "http" as const, url: "http://127.0.0.1/mcp" } } }
         : {}),
-      deviceToolsAvailable: input.deviceToolsAvailable,
+      ...(input.deviceToolsAvailable === undefined
+        ? {}
+        : { deviceToolsAvailable: input.deviceToolsAvailable }),
+      ...(input.chromeToolsAvailable === undefined
+        ? {}
+        : { chromeToolsAvailable: input.chromeToolsAvailable }),
       agentFeedback: input.agentFeedback ?? "off",
       environment: {},
     });
@@ -762,6 +771,12 @@ describe("ClaudeAdapterV2 T3 tool instructions", () => {
     const text = append({ mcp: true, deviceToolsAvailable: true });
     assert.include(text, T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH);
     assert.include(text, "Use `delegate_task`");
+  });
+
+  it("gives a session with Chrome access the Chrome block and the ToolSearch line to load it", () => {
+    const text = append({ mcp: true, chromeToolsAvailable: true });
+    assert.include(text, T3_CODE_CHROME_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH);
+    assert.notInclude(append({ mcp: true, chromeToolsAvailable: false }), "## Your Chrome");
   });
 
   it("gives native subagents the device block only in a session with device access", async () => {

@@ -1,4 +1,5 @@
 import {
+  AgentChromeSettings,
   AntigravitySettings,
   ClaudeSettings,
   CloudSpeechCredentials,
@@ -43,6 +44,7 @@ const providerSecretFields = new Map([
 const usageLimitSecretFields = secretSettingsFields(UsageLimitSourceConfig);
 const textGeneratorSecretFields = secretSettingsFields(TextGeneratorConfig);
 const voiceSecretFields = secretSettingsFields(CloudSpeechCredentials);
+const agentChromeSecretFields = secretSettingsFields(AgentChromeSettings);
 const easDeviceHostSecretFields = secretSettingsFields(EasDeviceHostConfig);
 const simlockDeviceHostSecretFields = secretSettingsFields(SimlockDeviceHostConfig);
 const encode = (value: string) => Buffer.from(value, "utf8").toString("base64url");
@@ -243,6 +245,11 @@ function mapSecretFieldGroups(
 
   return {
     ...settings,
+    agentChrome: mapFields(
+      settings.agentChrome,
+      agentChromeSecretFields,
+      (field) => `agent-chrome-${field}`,
+    ) as ServerSettings["agentChrome"],
     cloudSpeechCredentials: mapFields(
       settings.cloudSpeechCredentials,
       voiceSecretFields,

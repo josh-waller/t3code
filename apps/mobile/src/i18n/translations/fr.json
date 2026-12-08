@@ -2833,6 +2833,8 @@
   "080216bcb7953282": "Navigateur d’aperçu",
   "cc274ca68179cb42": "Accès des agents au navigateur",
   "f10b70ce3d236ea6": "Autorise les agents à utiliser le navigateur d’aperçu intégré.",
+  "0888a78d2e91e897": "Chrome connecté",
+  "e3ce64f52d3dfa3f": "Permet aux fils en accès complet de piloter leur propre groupe d’onglets dans votre Chrome ou Edge connecté sur la machine du serveur. Configurez le navigateur et le profil dans l’app de bureau ou web.",
   "053874d81eaeaa89": "Limites d’utilisation",
   "0b9bf3c26e587da8": "Reprendre après les limites d’utilisation",
   "537b13fd9a0e132a": "Reprend automatiquement les fils quand leurs limites d’utilisation sont réinitialisées. Vous pouvez annuler la reprise automatique dans chaque fil.",

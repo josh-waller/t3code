@@ -394,6 +394,11 @@ import {
   DeviceShutdownInput,
 } from "./device.ts";
 import {
+  ChromeControlStatus,
+  ChromeTestConnectionInput,
+  ChromeTestConnectionResult,
+} from "./chrome.ts";
+import {
   ServerConfigStreamEvent,
   DesktopUpdateCommitInput,
   OtlpEndpointCheckInput,
@@ -620,6 +625,9 @@ export const WS_METHODS = {
   deviceShutdown: "device.shutdown",
   deviceDetail: "device.detail",
   deviceAction: "device.action",
+
+  chromeStatus: "chrome.status",
+  chromeTestConnection: "chrome.testConnection",
 
   serverProbe: "server.probe",
   serverGetConfig: "server.getConfig",
@@ -2291,6 +2299,18 @@ const WsDeviceActionRpc = Rpc.make(WS_METHODS.deviceAction, {
   error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
 });
 
+const WsChromeStatusRpc = Rpc.make(WS_METHODS.chromeStatus, {
+  payload: Schema.Struct({}),
+  success: ChromeControlStatus,
+  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
+});
+
+const WsChromeTestConnectionRpc = Rpc.make(WS_METHODS.chromeTestConnection, {
+  payload: ChromeTestConnectionInput,
+  success: ChromeTestConnectionResult,
+  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
+});
+
 const WsSubscribeDeviceStateRpc = Rpc.make(WS_METHODS.subscribeDeviceState, {
   payload: Schema.Struct({}),
   success: DeviceServiceState,
@@ -2934,6 +2954,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsDeviceShutdownRpc,
   WsDeviceDetailRpc,
   WsDeviceActionRpc,
+  WsChromeStatusRpc,
+  WsChromeTestConnectionRpc,
   WsSubscribeDeviceStateRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,

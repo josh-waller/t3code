@@ -274,6 +274,11 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
     });
   };
   const disabled = !canWriteSettings || pendingWrites > 0 || !hasConnectedSelection;
+  const chromeEnabled = displayTargets.every(
+    (target) => target.settings.agentChrome.enabled === reference?.settings.agentChrome.enabled,
+  )
+    ? (reference?.settings.agentChrome.enabled ?? null)
+    : null;
   const managed = (...keys: string[]) => managedSettingReason(targets, keys, m);
   // A locked row keeps its explanation and says who manages it.
   const managedSubtitle = (key: string, subtitle: string) => {
@@ -406,6 +411,19 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     disabled={disabledFor("enableAgentBrowserAccess")}
                     onValueChange={(value) => write({ enableAgentBrowserAccess: value })}
                   />
+                  {projectSelected ? null : (
+                    <SettingsSwitchRow
+                      icon="globe"
+                      label={gt`Signed-in Chrome`}
+                      subtitle={managedSubtitle(
+                        "agentChrome",
+                        gt`Let Full access threads drive their own tab group in your signed-in Chrome or Edge on the server's machine. Set up the browser and profile in the desktop or web app.`,
+                      )}
+                      value={chromeEnabled}
+                      disabled={disabled || managed("agentChrome") !== undefined}
+                      onValueChange={(value) => write({ agentChrome: { enabled: value } })}
+                    />
+                  )}
                 </SettingsSection>
                 <AutoSettleSettingsRows write={write} pending={pendingWrites > 0} />
               </>
